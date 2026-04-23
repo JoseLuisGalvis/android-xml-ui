@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android XML UI — Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── Reset ─────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+/* ─── Tokens ─────────────────────────────────────────── */
+:root{
+  /* Brand */
+  --g:       #3DDC84;
+  --g-dim:   #2CC36F;
+  --g-glow:  rgba(61,220,132,.14);
+  --g-pale:  rgba(61,220,132,.06);
+  /* Dark surfaces */
+  --dark:    #0A1628;
+  --dark-2:  #0F1E35;
+  --dark-3:  #162340;
+  --dark-bd: rgba(255,255,255,.07);
+  /* Light surfaces */
+  --bg:      #E8F5EE;
+  --surface: #FFFFFF;
+  --bd:      #E3E8F0;
+  --bd-2:    #C8D2E0;
+  /* Text */
+  --t1:      #0E1C2F;
+  --t2:      #4A5B73;
+  --t3:      #8A9BB3;
+  /* Code colours */
+  --c-tag:   #1760A8;
+  --c-attr:  #0D7150;
+  --c-val:   #905A10;
+  --c-cmt:   #8A9BB3;
+  /* Radii / shadows */
+  --r:       10px;
+  --r-sm:    6px;
+  --sh:      0 1px 3px rgba(0,0,0,.07), 0 6px 18px rgba(0,0,0,.05);
+  --sh-md:   0 4px 12px rgba(0,0,0,.10), 0 12px 32px rgba(0,0,0,.07);
+  --nav-h:   62px;
+}
+
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px;
+  color:var(--t1);
+  background:var(--bg);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+/* ═══════════════════════════════════════════════════════
+   NAVBAR
+═══════════════════════════════════════════════════════ */
+.nav{
+  position:sticky;top:0;z-index:200;
+  height:var(--nav-h);
+  background:var(--dark);
+  border-bottom:1px solid var(--dark-bd);
+  display:flex;align-items:center;
+  padding:0 20px;gap:0;
+}
+
+/* Brand */
+.nav-brand{
+  display:flex;align-items:center;gap:10px;
+  text-decoration:none;flex-shrink:0;margin-right:16px;
+}
+.nav-icon{
+  width:36px;height:36px;
+  background:var(--g);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.nav-icon svg{width:20px;height:20px}
+.nav-wordmark{line-height:1.15}
+.nav-wordmark b{
+  display:block;
+  font-family:'Syne',sans-serif;
+  font-weight:800;font-size:14.5px;
+  color:#fff;letter-spacing:-.01em;
+}
+.nav-wordmark small{
+  display:block;font-size:9.5px;font-weight:400;
+  color:var(--g);letter-spacing:.08em;text-transform:uppercase;
+  opacity:.85;
+}
+
+/* Divider */
+.nav-rule{
+  width:1px;height:26px;
+  background:var(--dark-bd);
+  flex-shrink:0;margin:0 14px;
+}
+
+/* Category pills */
+.nav-cats{
+  display:flex;align-items:center;gap:3px;
+  overflow-x:auto;flex:1;min-width:0;
+  scrollbar-width:none;padding-bottom:0;
+}
+.nav-cats::-webkit-scrollbar{display:none}
+
+.ncat{
+  padding:5px 12px;font-size:12px;font-weight:500;
+  color:rgba(255,255,255,.45);
+  border:1px solid transparent;
+  border-radius:20px;white-space:nowrap;
+  cursor:pointer;transition:all .15s;user-select:none;
+  font-family:'Plus Jakarta Sans',sans-serif;
+}
+.ncat:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.06)}
+.ncat.on{
+  color:var(--dark);background:var(--g);
+  font-weight:600;border-color:var(--g);
+}
+
+/* Search */
+.nav-search{
+  margin-left:12px;flex-shrink:0;
+  position:relative;
+}
+.nav-search svg{
+  position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  width:13px;height:13px;color:rgba(255,255,255,.3);pointer-events:none;
+}
+#searchBox{
+  width:210px;padding:7px 12px 7px 30px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:12.5px;
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--dark-bd);
+  border-radius:8px;color:rgba(255,255,255,.82);
+  outline:none;transition:border-color .15s,background .15s;
+}
+#searchBox::placeholder{color:rgba(255,255,255,.28)}
+#searchBox:focus{border-color:var(--g);background:rgba(255,255,255,.09)}
+
+/* ═══════════════════════════════════════════════════════
+   MAIN
+═══════════════════════════════════════════════════════ */
+.main{
+  flex:1;
+  max-width:1380px;margin:0 auto;
+  width:100%;padding:36px 24px 52px;
+}
+
+/* ─── Section ────────────────────────────────────────── */
+.section{margin-bottom:44px}
+
+.sec-hd{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:16px;padding-bottom:13px;
+  border-bottom:1px solid var(--bd);
+  position:relative;
+}
+.sec-hd::after{
+  content:'';position:absolute;bottom:-1px;left:0;
+  width:48px;height:2px;background:var(--g);border-radius:2px;
+}
+
+.sec-icon{
+  width:28px;height:28px;border-radius:7px;
+  background:var(--g-pale);border:1px solid var(--g-glow);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.sec-icon svg{width:14px;height:14px;color:var(--g-dim)}
+
+.sec-title{
+  font-family:'Syne',sans-serif;
+  font-size:13px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--t1);
+}
+
+.sec-pill{
+  margin-left:auto;
+  font-size:10.5px;font-weight:600;
+  color:var(--t3);background:var(--bd);
+  padding:2px 9px;border-radius:20px;
+}
+
+/* ─── Grid ───────────────────────────────────────────── */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(306px,1fr));
+  gap:9px;
+}
+
+/* ─── Card ───────────────────────────────────────────── */
+.card{
+  background:var(--surface);
+  border:1.5px solid var(--bd);
+  border-radius:var(--r);
+  overflow:hidden;
+  cursor:pointer;
+  box-shadow:var(--sh);
+  transition:border-color .15s,box-shadow .15s,transform .12s;
+}
+.card:hover{
+  border-color:var(--bd-2);
+  box-shadow:var(--sh-md);
+  transform:translateY(-1px);
+}
+.card.open{
+  border-color:var(--g-dim);
+  border-left-width:3px;
+  border-left-color:var(--g);
+  box-shadow:var(--sh-md);
+}
+
+.card-head{
+  padding:11px 13px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:8px;
+}
+.card-hl{display:flex;align-items:center;gap:7px;flex-wrap:wrap;flex:1;min-width:0}
+
+.card-name{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;font-weight:600;
+  color:var(--c-tag);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+
+.card-tag{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:10px;font-weight:600;
+  padding:2px 7px;border-radius:20px;
+  white-space:nowrap;text-transform:lowercase;
+  letter-spacing:.02em;
+}
+.tag-text  {background:#EEEDFE;color:#534AB7}
+.tag-input {background:#E4EFF9;color:#1557A0}
+.tag-btn   {background:#FAECE7;color:#8B3318}
+.tag-img   {background:#E8F4DE;color:#2A6210}
+.tag-layout{background:#DDF4EC;color:#0A6146}
+.tag-nav   {background:#FDF0DD;color:#7A4808}
+.tag-list  {background:#FDEBEB;color:#982828}
+.tag-media {background:#F7E3EE;color:#6E1E3A}
+.tag-widget{background:#ECEAE5;color:#3E3D39}
+
+/* Arrow */
+.card-arr{
+  width:16px;height:16px;flex-shrink:0;
+  color:var(--t3);
+  transition:transform .22s cubic-bezier(.34,1.4,.64,1),color .15s;
+}
+.card.open .card-arr{transform:rotate(90deg);color:var(--g-dim)}
+
+/* Desc */
+.card-desc{
+  font-size:11.5px;color:var(--t2);line-height:1.55;
+  padding:0 13px 10px;
+}
+
+/* Body */
+.card-body{
+  display:none;
+  padding:0 13px 13px;
+  border-top:1px solid var(--bd);
+  animation:slideIn .18s ease-out;
+}
+.card.open .card-body{display:block}
+
+@keyframes slideIn{
+  from{opacity:0;transform:translateY(-5px)}
+  to  {opacity:1;transform:translateY(0)}
+}
+
+/* ─── Attr table ──────────────────────────────────────── */
+.attr-list{margin-top:10px;display:flex;flex-direction:column}
+
+.attr-row{
+  display:grid;grid-template-columns:175px 1fr;
+  gap:8px;align-items:baseline;
+  padding:5px 6px;
+  border-radius:5px;
+  transition:background .1s;
+}
+.attr-row:hover{background:var(--bg)}
+
+.attr-k{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;font-weight:500;
+  color:var(--c-tag);word-break:break-all;
+}
+.attr-v{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;color:var(--c-val);
+}
+.attr-d{
+  font-size:11px;color:var(--t3);
+  padding:0 6px 6px;line-height:1.45;
+  border-bottom:1px dashed var(--bd);
+  margin-bottom:2px;
+}
+.attr-d:last-child{border-bottom:none}
+
+/* ─── Code block ──────────────────────────────────────── */
+.code-block{
+  background:#06111F;
+  color:#8FBCAA;
+  border:1px solid rgba(61,220,132,.13);
+  border-radius:8px;
+  padding:12px 14px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;line-height:1.8;
+  margin-top:10px;
+  overflow-x:auto;white-space:pre;
+}
+.code-block::-webkit-scrollbar{height:3px}
+.code-block::-webkit-scrollbar-thumb{background:rgba(61,220,132,.25);border-radius:2px}
+
+/* ─── Empty ───────────────────────────────────────────── */
+.empty{
+  text-align:center;color:var(--t3);
+  padding:5rem 2rem;font-size:14px;
+}
+.empty svg{width:40px;height:40px;opacity:.25;margin:0 auto 14px;display:block}
+
+/* ═══════════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════════ */
+footer{
+  background:var(--dark);
+  border-top:1px solid var(--dark-bd);
+}
+
+.foot-grid{
+  max-width:1380px;margin:0 auto;
+  display:grid;
+  grid-template-columns:1fr 1px 1.7fr 1px 1fr;
+  padding:38px 24px 36px;
+  gap:0;
+}
+
+.foot-vr{background:var(--dark-bd);align-self:stretch}
+
+.foot-col{padding:0 40px}
+.foot-col:first-child{padding-left:0}
+.foot-col:last-child{padding-right:0;text-align:right}
+
+.foot-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:var(--g);opacity:.7;
+  margin-bottom:9px;
+}
+
+.foot-head{
+  font-family:'Syne',sans-serif;
+  font-weight:800;font-size:16px;
+  color:#fff;line-height:1.25;margin-bottom:5px;
+}
+
+.foot-sub{
+  font-size:12px;font-weight:300;
+  color:rgba(255,255,255,.38);
+  line-height:1.6;
+}
+
+.foot-col-mid{text-align:center}
+.foot-col-mid .foot-head{font-size:13.5px;font-weight:700;color:rgba(255,255,255,.88)}
+.foot-col-mid .foot-sub{font-size:11.5px;color:rgba(255,255,255,.32)}
+
+.foot-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--g);color:var(--dark);
+  font-family:'Syne',sans-serif;
+  font-size:10.5px;font-weight:800;
+  padding:4px 11px;border-radius:20px;
+  letter-spacing:.04em;margin-top:9px;
+}
+
+.foot-bottom{
+  max-width:1380px;margin:0 auto;
+  border-top:1px solid var(--dark-bd);
+  padding:13px 24px;
+  display:flex;align-items:center;justify-content:center;
+  gap:10px;flex-wrap:wrap;
+}
+.foot-bottom span{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:rgba(255,255,255,.18);
+  letter-spacing:.04em;
+}
+.foot-dot{
+  width:3px;height:3px;border-radius:50%;
+  background:var(--g);opacity:.35;flex-shrink:0;
+}
+
+/* ─── Responsive ──────────────────────────────────────── */
+@media(max-width:900px){
+  .foot-grid{grid-template-columns:1fr;padding:28px 20px}
+  .foot-vr{display:none}
+  .foot-col,.foot-col:last-child{
+    padding:16px 0;text-align:left;
+    border-bottom:1px solid var(--dark-bd);
+  }
+  .foot-col:last-child{border-bottom:none}
+  .foot-col-mid{text-align:left}
+  .nav-search{display:none}
+  #searchBox{width:160px}
+}
+@media(max-width:600px){
+  .main{padding:24px 16px 40px}
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ NAVBAR ═══════════ -->
+<nav class="nav">
+
+  <a class="nav-brand" href="#">
+    <div class="nav-icon">
+      <!-- Android robot SVG -->
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7.5 4.5 6 2m10.5 2.5L18 2" stroke="#0A1628" stroke-width="1.6" stroke-linecap="round"/>
+        <rect x="3" y="9" width="18" height="11" rx="3" fill="#0A1628"/>
+        <circle cx="9" cy="14.5" r="1.2" fill="#3DDC84"/>
+        <circle cx="15" cy="14.5" r="1.2" fill="#3DDC84"/>
+        <path d="M3 12.5A5 5 0 0 1 8 7.5h8a5 5 0 0 1 5 5v.5H3v-.5z" fill="#0A1628"/>
+        <rect x="0" y="11" width="2.5" height="5" rx="1.25" fill="#0A1628"/>
+        <rect x="21.5" y="11" width="2.5" height="5" rx="1.25" fill="#0A1628"/>
+        <rect x="8" y="19.5" width="2.5" height="2.5" rx="1" fill="#0A1628"/>
+        <rect x="13.5" y="19.5" width="2.5" height="2.5" rx="1" fill="#0A1628"/>
+      </svg>
+    </div>
+    <div class="nav-wordmark">
+      <b>Android XML UI</b>
+      <small>Cheat Sheet</small>
+    </div>
+  </a>
+
+  <div class="nav-rule"></div>
+
+  <div class="nav-cats" id="navCats"></div>
+
+  <div class="nav-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input id="searchBox" placeholder="Buscar… Button, gravity, RecyclerView" oninput="filterAll()">
+  </div>
+
+</nav>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main class="main">
+  <div id="content"></div>
+</main>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  <div class="foot-grid">
+
+    <!-- Col 1: Institución -->
+    <div class="foot-col">
+      <div class="foot-eyebrow">Institución</div>
+      <div class="foot-head">IFTS N° 29</div>
+      <div class="foot-sub">3er Cuatrimestre · Sección B</div>
+      <div class="foot-badge">
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+        2026
+      </div>
+    </div>
+
+    <div class="foot-vr"></div>
+
+    <!-- Col 2: Documento (centrado) -->
+    <div class="foot-col foot-col-mid">
+      <div class="foot-eyebrow">Asignatura</div>
+      <div class="foot-head">Desarrollo de Aplicaciones<br>para Dispositivos Móviles</div>
+      <div class="foot-sub" style="margin-top:6px">
+        Cheat Sheet &mdash; Catálogo de referencia completo
+        <br><span style="color:rgba(255,255,255,.52);font-weight:500">Android XML para UI</span>
+      </div>
+    </div>
+
+    <div class="foot-vr"></div>
+
+    <!-- Col 3: Autor -->
+    <div class="foot-col">
+      <div class="foot-eyebrow">Elaborado por</div>
+      <div class="foot-head">José Luis Galvis</div>
+      <div class="foot-sub">Abril 2026</div>
+      <div style="margin-top:10px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;color:rgba(255,255,255,.18)">Material 3</span>
+        <span style="color:var(--g);opacity:.4;font-size:9px">◆</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;color:rgba(255,255,255,.18)">Android SDK</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-bottom">
+    <span>IFTS N° 29</span>
+    <div class="foot-dot"></div>
+    <span>Desarrollo de Aplicaciones Móviles</span>
+    <div class="foot-dot"></div>
+    <span>Android XML UI Cheat Sheet</span>
+    <div class="foot-dot"></div>
+    <span>Sección B · 2026</span>
+  </div>
+</footer>
+
+<script>
+/* ─── Sector icons map ──────────────────────────────── */
+const ICONS = {
+  "Texto": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>`,
+  "Botones": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M9 12h6"/></svg>`,
+  "Imágenes": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`,
+  "Listas": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`,
+  "Layouts": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>`,
+  "Navegación": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`,
+  "Contenedores UI": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20"/></svg>`,
+  "Feedback / Dialogs": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+  "Media": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+};
+
+const DATA = [
+{cat:"Texto",items:[
+{name:"TextView",tag:"text",desc:"Muestra texto estático. El widget más básico de Android.",
+attrs:[
+{k:"android:text",v:'"@string/titulo"',d:"Texto a mostrar"},
+{k:"android:textSize",v:'"18sp"',d:"Tamaño de fuente, siempre en sp"},
+{k:"android:textColor",v:'"@color/primary"',d:"Color del texto"},
+{k:"android:textStyle",v:'"bold|italic"',d:"Negrita, cursiva o normal"},
+{k:"android:fontFamily",v:'"sans-serif-medium"',d:"Familia tipográfica"},
+{k:"android:letterSpacing",v:'"0.05"',d:"Espaciado entre letras"},
+{k:"android:lineSpacingExtra",v:'"4dp"',d:"Espacio extra entre líneas"},
+{k:"android:maxLines",v:'"2"',d:"Máximo de líneas visibles"},
+{k:"android:ellipsize",v:'"end"',d:"'...' al cortar texto (start/middle/end)"},
+{k:"android:gravity",v:'"center"',d:"Alineación del texto"},
+{k:"android:singleLine",v:'"true"',d:"Fuerza una sola línea (deprecated: usa maxLines)"},
+{k:"android:textAllCaps",v:'"true"',d:"Convierte todo a mayúsculas"},
+],
+code:`<TextView
+  android:id="@+id/tvTitulo"
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
+  android:text="@string/titulo"
+  android:textSize="20sp"
+  android:textColor="@color/text_primary"
+  android:textStyle="bold"
+  android:maxLines="2"
+  android:ellipsize="end"/>`},
+{name:"EditText",tag:"input",desc:"Campo de texto editable. Teclado emergente al tocar.",
+attrs:[
+{k:"android:hint",v:'"Ingresá tu nombre"',d:"Texto gris de placeholder"},
+{k:"android:inputType",v:'"textEmailAddress"',d:"Tipo: text, number, textPassword, phone, textMultiLine..."},
+{k:"android:maxLength",v:'"50"',d:"Límite de caracteres"},
+{k:"android:imeOptions",v:'"actionDone"',d:"Botón del teclado: actionSearch, actionNext, actionDone"},
+{k:"android:autofillHints",v:'"emailAddress"',d:"Ayuda al autocompletar del sistema"},
+{k:"android:textColorHint",v:'"@color/gray"',d:"Color del hint"},
+],
+code:`<EditText
+  android:id="@+id/etNombre"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:hint="Ingresá tu nombre"
+  android:inputType="textPersonName"
+  android:maxLength="50"
+  android:imeOptions="actionNext"/>`},
+{name:"TextInputLayout",tag:"input",desc:"Wrapper Material de EditText. Agrega borde outline, hint flotante y mensajes de error.",
+attrs:[
+{k:"style",v:'"@style/Widget.MaterialComponents\n.TextInputLayout.OutlinedBox"',d:"Estilo con borde"},
+{k:"app:hintEnabled",v:'"true"',d:"Habilita hint flotante"},
+{k:"app:errorEnabled",v:'"true"',d:"Reserva espacio para error"},
+{k:"app:helperTextEnabled",v:'"true"',d:"Texto de ayuda bajo el campo"},
+{k:"app:counterEnabled",v:'"true"',d:"Contador de caracteres"},
+{k:"app:counterMaxLength",v:'"100"',d:"Límite para el contador"},
+{k:"app:passwordToggleEnabled",v:'"true"',d:"Ojo para mostrar/ocultar contraseña"},
+{k:"app:startIconDrawable",v:'"@drawable/ic_email"',d:"Ícono al inicio del campo"},
+],
+code:`<com.google.android.material.textfield.TextInputLayout
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+  app:passwordToggleEnabled="true"
+  app:errorEnabled="true">
+
+  <com.google.android.material.textfield.TextInputEditText
+    android:id="@+id/etPassword"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:hint="Contraseña"
+    android:inputType="textPassword"/>
+
+</com.google.android.material.textfield.TextInputLayout>`},
+{name:"AutoCompleteTextView",tag:"input",desc:"EditText con lista de sugerencias desplegable.",
+attrs:[
+{k:"android:completionThreshold",v:'"2"',d:"Chars mínimos para mostrar sugerencias"},
+{k:"android:dropDownHeight",v:'"200dp"',d:"Alto de la lista de sugerencias"},
+],
+code:`<AutoCompleteTextView
+  android:id="@+id/actvPais"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:hint="País"
+  android:completionThreshold="1"/>`},
+]},
+{cat:"Botones",items:[
+{name:"Button",tag:"btn",desc:"Botón Material estándar. El más usado para acciones primarias.",
+attrs:[
+{k:"android:text",v:'"Aceptar"',d:"Texto del botón"},
+{k:"android:backgroundTint",v:'"@color/primary"',d:"Color de fondo"},
+{k:"android:textColor",v:'"@color/white"',d:"Color del texto"},
+{k:"android:enabled",v:'"false"',d:"Deshabilita el botón"},
+{k:"style",v:'"@style/Widget.Material3.Button"',d:"Estilo filled (default)"},
+{k:"style (outlined)",v:'"@style/Widget.Material3.Button.OutlinedButton"',d:"Estilo con borde"},
+{k:"style (text)",v:'"@style/Widget.Material3.Button.TextButton"',d:"Estilo solo texto"},
+{k:"android:drawableStart",v:'"@drawable/ic_send"',d:"Ícono a la izquierda del texto"},
+],
+code:`<!-- Filled (default) -->
+<Button
+  android:id="@+id/btnEnviar"
+  android:layout_width="match_parent"
+  android:layout_height="56dp"
+  android:text="Enviar"
+  android:backgroundTint="@color/primary"/>
+
+<!-- Outlined -->
+<Button
+  style="@style/Widget.Material3.Button.OutlinedButton"
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
+  android:text="Cancelar"/>
+
+<!-- Text Button -->
+<Button
+  style="@style/Widget.Material3.Button.TextButton"
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
+  android:text="Ver más"/>`},
+{name:"ImageButton",tag:"btn",desc:"Botón que muestra solo un ícono, sin texto.",
+attrs:[
+{k:"android:src",v:'"@drawable/ic_back"',d:"Ícono del botón"},
+{k:"android:tint",v:'"@color/primary"',d:"Color del ícono"},
+{k:"android:background",v:'"?attr/selectableItemBackgroundBorderless"',d:"Ripple circular sin borde"},
+{k:"android:contentDescription",v:'"Volver"',d:"Descripción accesibilidad (obligatorio)"},
+],
+code:`<ImageButton
+  android:id="@+id/btnBack"
+  android:layout_width="48dp"
+  android:layout_height="48dp"
+  android:src="@drawable/ic_arrow_back"
+  android:tint="@color/text_primary"
+  android:background="?attr/selectableItemBackgroundBorderless"
+  android:contentDescription="Volver"/>`},
+{name:"FloatingActionButton",tag:"btn",desc:"Botón flotante circular. Acción principal de la pantalla.",
+attrs:[
+{k:"android:src",v:'"@drawable/ic_add"',d:"Ícono central"},
+{k:"app:backgroundTint",v:'"@color/primary"',d:"Color de fondo"},
+{k:"app:tint",v:'"@color/white"',d:"Color del ícono"},
+{k:"app:fabSize",v:'"normal"',d:"Tamaño: mini, normal, large"},
+{k:"app:elevation",v:'"6dp"',d:"Sombra del FAB"},
+],
+code:`<com.google.android.material.floatingactionbutton.FloatingActionButton
+  android:id="@+id/fabAgregar"
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
+  android:layout_gravity="bottom|end"
+  android:layout_margin="16dp"
+  android:src="@drawable/ic_add"
+  android:contentDescription="Agregar"
+  app:backgroundTint="@color/primary"
+  app:tint="@color/white"/>`},
+{name:"CheckBox",tag:"btn",desc:"Casilla marcable. Permite selección múltiple.",
+attrs:[
+{k:"android:checked",v:'"true"',d:"Estado inicial marcado"},
+{k:"android:text",v:'"Recordarme"',d:"Etiqueta al lado del checkbox"},
+{k:"android:buttonTint",v:'"@color/primary"',d:"Color del check"},
+],
+code:`<CheckBox
+  android:id="@+id/cbTerminos"
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
+  android:text="Acepto los términos"
+  android:checked="false"
+  android:buttonTint="@color/primary"/>`},
+{name:"RadioButton / RadioGroup",tag:"btn",desc:"Selección exclusiva de una opción dentro de un grupo.",
+attrs:[
+{k:"android:checked",v:'"true"',d:"Marcado por defecto"},
+{k:"android:buttonTint",v:'"@color/primary"',d:"Color del radio"},
+{k:"RadioGroup: android:orientation",v:'"vertical"',d:"Dirección del grupo"},
+],
+code:`<RadioGroup
+  android:id="@+id/rgGenero"
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
+  android:orientation="vertical">
+
+  <RadioButton
+    android:id="@+id/rbMasculino"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Masculino"/>
+
+  <RadioButton
+    android:id="@+id/rbFemenino"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Femenino"/>
+</RadioGroup>`},
+{name:"Switch / SwitchMaterial",tag:"btn",desc:"Toggle on/off. Preferí SwitchMaterial para Material Design.",
+attrs:[
+{k:"android:checked",v:'"true"',d:"Estado inicial"},
+{k:"android:text",v:'"Notificaciones"',d:"Etiqueta al lado"},
+{k:"app:thumbTint",v:'"@color/white"',d:"Color del círculo"},
+{k:"app:trackTint",v:'"@color/primary"',d:"Color del riel"},
+],
+code:`<com.google.android.material.switchmaterial.SwitchMaterial
+  android:id="@+id/switchNotif"
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
+  android:text="Notificaciones"
+  android:checked="true"/>`},
+{name:"ToggleButton",tag:"btn",desc:"Botón con dos estados: ON y OFF con textos distintos.",
+attrs:[
+{k:"android:textOn",v:'"Activado"',d:"Texto cuando está ON"},
+{k:"android:textOff",v:'"Desactivado"',d:"Texto cuando está OFF"},
+{k:"android:checked",v:'"false"',d:"Estado inicial"},
+],
+code:`<ToggleButton
+  android:id="@+id/tbWifi"
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
+  android:textOn="WiFi ON"
+  android:textOff="WiFi OFF"
+  android:checked="false"/>`},
+{name:"Chip / ChipGroup",tag:"btn",desc:"Etiqueta compacta clickeable. Para filtros, tags, selección.",
+attrs:[
+{k:"app:chipBackgroundColor",v:'"@color/primary"',d:"Color de fondo"},
+{k:"app:chipIcon",v:'"@drawable/ic_tag"',d:"Ícono del chip"},
+{k:"app:checkedIconVisible",v:'"true"',d:"Muestra tilde al seleccionar"},
+{k:"style (filter)",v:'"@style/Widget.Material3.Chip.Filter"',d:"Estilo para filtros"},
+{k:"style (choice)",v:'"@style/Widget.Material3.Chip.Choice"',d:"Estilo para elección"},
+],
+code:`<com.google.android.material.chip.ChipGroup
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
+  app:singleSelection="true">
+
+  <com.google.android.material.chip.Chip
+    android:id="@+id/chipDeporte"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Deporte"
+    style="@style/Widget.Material3.Chip.Filter"/>
+
+  <com.google.android.material.chip.Chip
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Música"
+    style="@style/Widget.Material3.Chip.Filter"/>
+</com.google.android.material.chip.ChipGroup>`},
+]},
+{cat:"Imágenes",items:[
+{name:"ImageView",tag:"img",desc:"Muestra imágenes, íconos o drawables.",
+attrs:[
+{k:"android:src",v:'"@drawable/foto"',d:"Imagen a mostrar"},
+{k:"android:scaleType",v:'"centerCrop"',d:"Cómo escala: fitXY, centerInside, centerCrop, fitCenter"},
+{k:"android:tint",v:'"@color/primary"',d:"Colorea la imagen/ícono encima"},
+{k:"android:adjustViewBounds",v:'"true"',d:"Ajusta bounds al aspect ratio"},
+{k:"app:shapeAppearanceOverlay",v:'"@style/CircleImageView"',d:"Forma circular (con ShapeableImageView)"},
+],
+code:`<!-- ImageView estándar -->
+<ImageView
+  android:id="@+id/ivFoto"
+  android:layout_width="100dp"
+  android:layout_height="100dp"
+  android:src="@drawable/foto_perfil"
+  android:scaleType="centerCrop"
+  android:contentDescription="Foto de perfil"/>
+
+<!-- Circular con ShapeableImageView -->
+<com.google.android.material.imageview.ShapeableImageView
+  android:id="@+id/ivAvatar"
+  android:layout_width="64dp"
+  android:layout_height="64dp"
+  android:src="@drawable/avatar"
+  android:scaleType="centerCrop"
+  app:shapeAppearanceOverlay="@style/CircleImageView"
+  app:strokeWidth="2dp"
+  app:strokeColor="@color/primary"/>`},
+]},
+{cat:"Listas",items:[
+{name:"RecyclerView",tag:"list",desc:"Lista eficiente y flexible. El estándar para listas largas en Android.",
+attrs:[
+{k:"app:layoutManager",v:'"LinearLayoutManager"',d:"Tipo de lista: LinearLayoutManager, GridLayoutManager"},
+{k:"android:orientation",v:'"vertical"',d:"Dirección: vertical u horizontal"},
+{k:"app:spanCount",v:'"2"',d:"Columnas (solo con GridLayoutManager)"},
+{k:"android:clipToPadding",v:'"false"',d:"Permite que el scroll supere el padding"},
+{k:"tools:listitem",v:'"@layout/item_card"',d:"Preview del item en Android Studio"},
+],
+code:`<androidx.recyclerview.widget.RecyclerView
+  android:id="@+id/rvProductos"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+  android:orientation="vertical"
+  android:clipToPadding="false"
+  android:paddingBottom="16dp"
+  tools:listitem="@layout/item_producto"/>`},
+{name:"ListView",tag:"list",desc:"Lista simple. Fue el estándar antes de RecyclerView. Evitarlo para listas grandes.",
+attrs:[
+{k:"android:divider",v:'"@color/border"',d:"Color del separador entre items"},
+{k:"android:dividerHeight",v:'"1dp"',d:"Alto del separador"},
+{k:"android:listSelector",v:'"@color/ripple"',d:"Color al seleccionar un item"},
+],
+code:`<ListView
+  android:id="@+id/listView"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:divider="@color/gray_light"
+  android:dividerHeight="1dp"/>`},
+{name:"Spinner",tag:"list",desc:"Dropdown selector. El equivalente a un select/combobox.",
+attrs:[
+{k:"android:entries",v:'"@array/opciones"',d:"Array de strings desde arrays.xml"},
+{k:"android:spinnerMode",v:'"dropdown"',d:"Modo: dropdown o dialog"},
+{k:"android:prompt",v:'"Seleccioná una opción"',d:"Título del dialog (modo dialog)"},
+],
+code:`<!-- En arrays.xml: -->
+<!-- <string-array name="paises">...</string-array> -->
+
+<Spinner
+  android:id="@+id/spinnerPais"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:entries="@array/paises"
+  android:spinnerMode="dropdown"/>`},
+]},
+{cat:"Layouts",items:[
+{name:"LinearLayout",tag:"layout",desc:"Apila hijos en fila o columna. El más sencillo y predecible.",
+attrs:[
+{k:"android:orientation",v:'"vertical" / "horizontal"',d:"Dirección de apilado"},
+{k:"android:gravity",v:'"center"',d:"Alineación del contenido interno"},
+{k:"android:weightSum",v:'"3"',d:"Suma total de pesos (opcional)"},
+{k:"android:divider",v:'"@drawable/divider"',d:"Separador visual entre hijos"},
+{k:"android:showDividers",v:'"middle"',d:"Dónde mostrar: beginning, middle, end"},
+],
+code:`<LinearLayout
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="horizontal"
+  android:gravity="center_vertical"
+  android:padding="16dp">
+
+  <ImageView
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:src="@drawable/ic_user"/>
+
+  <TextView
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:text="Nombre de usuario"/>
+
+</LinearLayout>`},
+{name:"ConstraintLayout",tag:"layout",desc:"Posiciona vistas con restricciones relativas. Para layouts complejos sin anidación.",
+attrs:[
+{k:"app:layout_constraintTop_toTopOf",v:'"parent"',d:"Borde superior pegado al padre"},
+{k:"app:layout_constraintBottom_toBottomOf",v:'"parent"',d:"Borde inferior pegado al padre"},
+{k:"app:layout_constraintStart_toStartOf",v:'"parent"',d:"Borde izquierdo pegado al padre"},
+{k:"app:layout_constraintEnd_toEndOf",v:'"parent"',d:"Borde derecho pegado al padre"},
+{k:"app:layout_constraintTop_toBottomOf",v:'"@id/tvTitulo"',d:"Pega el borde superior al inferior de otro view"},
+{k:"app:layout_constraintHorizontal_bias",v:'"0.3"',d:"Posición horizontal entre 0.0 (izq) y 1.0 (der)"},
+{k:"app:layout_constraintWidth_percent",v:'"0.5"',d:"Ancho como % del padre (usar layout_width=0dp)"},
+{k:"app:layout_constraintDimensionRatio",v:'"16:9"',d:"Ratio fijo de aspecto"},
+],
+code:`<androidx.constraintlayout.widget.ConstraintLayout
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <TextView
+    android:id="@+id/tvTitulo"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:text="Título"
+    app:layout_constraintTop_toTopOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    android:layout_margin="16dp"/>
+
+  <Button
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Acción"
+    app:layout_constraintTop_toBottomOf="@id/tvTitulo"
+    app:layout_constraintEnd_toEndOf="parent"
+    android:layout_marginEnd="16dp"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>`},
+{name:"RelativeLayout",tag:"layout",desc:"Posiciona vistas relativas entre sí o al padre. Precursor del ConstraintLayout.",
+attrs:[
+{k:"android:layout_below",v:'"@id/tvTitulo"',d:"Se ubica debajo de otro view"},
+{k:"android:layout_toRightOf",v:'"@id/ivIcon"',d:"A la derecha de otro view"},
+{k:"android:layout_alignParentBottom",v:'"true"',d:"Pegado al borde inferior del padre"},
+{k:"android:layout_centerInParent",v:'"true"',d:"Centrado en el padre"},
+{k:"android:layout_alignEnd",v:'"@id/btnOk"',d:"Alinea el borde derecho con otro view"},
+],
+code:`<RelativeLayout
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content">
+
+  <ImageView
+    android:id="@+id/ivIcon"
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:layout_alignParentStart="true"
+    android:src="@drawable/ic_info"/>
+
+  <TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_toEndOf="@id/ivIcon"
+    android:layout_centerVertical="true"
+    android:text="Descripción"/>
+
+</RelativeLayout>`},
+{name:"FrameLayout",tag:"layout",desc:"Superpone vistas una encima de otra. Para overlays, loading screens o contenedores de Fragment.",
+attrs:[
+{k:"android:foreground",v:'"?attr/selectableItemBackground"',d:"Efecto ripple encima de todo"},
+{k:"android:layout_gravity",v:'"center"',d:"Posiciona el hijo dentro del frame"},
+],
+code:`<FrameLayout
+  android:layout_width="match_parent"
+  android:layout_height="200dp">
+
+  <ImageView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:src="@drawable/banner"
+    android:scaleType="centerCrop"/>
+
+  <TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom|start"
+    android:padding="12dp"
+    android:text="Texto encima"
+    android:textColor="@color/white"/>
+
+</FrameLayout>`},
+{name:"GridLayout",tag:"layout",desc:"Grilla de filas y columnas. Para menús de opciones tipo dashboard.",
+attrs:[
+{k:"android:columnCount",v:'"2"',d:"Número de columnas"},
+{k:"android:rowCount",v:'"3"',d:"Número de filas"},
+{k:"android:layout_columnWeight",v:'"1"',d:"Peso de columna del hijo"},
+{k:"android:layout_columnSpan",v:'"2"',d:"El hijo ocupa N columnas"},
+],
+code:`<GridLayout
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:columnCount="2"
+  android:padding="8dp">
+
+  <androidx.cardview.widget.CardView
+    android:layout_width="0dp"
+    android:layout_height="120dp"
+    android:layout_columnWeight="1"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="12dp">
+    <!-- contenido -->
+  </androidx.cardview.widget.CardView>
+
+</GridLayout>`},
+{name:"ScrollView / HorizontalScrollView",tag:"layout",desc:"Hace scrolleable el contenido vertical u horizontal. Solo admite UN hijo directo.",
+attrs:[
+{k:"android:fillViewport",v:'"true"',d:"El hijo ocupa al menos todo el alto visible"},
+{k:"android:scrollbars",v:'"none"',d:"Oculta la barra de scroll"},
+{k:"android:overScrollMode",v:'"never"',d:"Desactiva el efecto de rebote"},
+],
+code:`<ScrollView
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:fillViewport="true"
+  android:scrollbars="none">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+    <!-- contenido largo -->
+  </LinearLayout>
+
+</ScrollView>`},
+{name:"NestedScrollView",tag:"layout",desc:"ScrollView que soporta anidarse dentro de CoordinatorLayout. Preferido sobre ScrollView en Material.",
+attrs:[
+{k:"app:layout_behavior",v:'"@string/appbar_scrolling_view_behavior"',d:"Interactúa con AppBar al scrollear"},
+],
+code:`<androidx.core.widget.NestedScrollView
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <!-- contenido -->
+  </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>`},
+{name:"CoordinatorLayout",tag:"layout",desc:"Layout coordinado. Permite que hijos se comuniquen entre sí (AppBar + Scroll).",
+attrs:[
+{k:"app:layout_behavior",v:'"BottomSheetBehavior"',d:"Comportamiento especial del hijo"},
+],
+code:`<androidx.coordinatorlayout.widget.CoordinatorLayout
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <com.google.android.material.appbar.AppBarLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <!-- Toolbar -->
+  </com.google.android.material.appbar.AppBarLayout>
+
+  <androidx.core.widget.NestedScrollView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:layout_behavior="@string/appbar_scrolling_view_behavior">
+    <!-- contenido -->
+  </androidx.core.widget.NestedScrollView>
+
+  <com.google.android.material.floatingactionbutton.FloatingActionButton
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom|end"
+    android:layout_margin="16dp"
+    android:src="@drawable/ic_add"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>`},
+]},
+{cat:"Navegación",items:[
+{name:"Toolbar / MaterialToolbar",tag:"nav",desc:"Barra superior con título, íconos y menú. Reemplaza al ActionBar.",
+attrs:[
+{k:"android:title",v:'"Mi App"',d:"Título de la toolbar"},
+{k:"android:subtitle",v:'"Subtítulo"',d:"Subtítulo debajo del título"},
+{k:"android:background",v:'"@color/primary"',d:"Color de fondo"},
+{k:"app:navigationIcon",v:'"@drawable/ic_back"',d:"Ícono de navegación (flecha atrás)"},
+{k:"app:titleTextColor",v:'"@color/white"',d:"Color del título"},
+],
+code:`<com.google.android.material.appbar.AppBarLayout
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content">
+
+  <com.google.android.material.appbar.MaterialToolbar
+    android:id="@+id/toolbar"
+    android:layout_width="match_parent"
+    android:layout_height="?attr/actionBarSize"
+    android:background="@color/primary"
+    app:title="Mi App"
+    app:titleTextColor="@color/white"
+    app:navigationIcon="@drawable/ic_back"/>
+
+</com.google.android.material.appbar.AppBarLayout>`},
+{name:"BottomNavigationView",tag:"nav",desc:"Barra inferior con íconos de navegación. Para 3-5 secciones principales.",
+attrs:[
+{k:"app:menu",v:'"@menu/bottom_nav_menu"',d:"Archivo de menú con los ítems"},
+{k:"app:selectedItemColor",v:'"@color/primary"',d:"Color del ítem seleccionado"},
+{k:"app:unselectedItemColor",v:'"@color/gray"',d:"Color de ítems no seleccionados"},
+{k:"app:labelVisibilityMode",v:'"labeled"',d:"Muestra siempre las etiquetas"},
+],
+code:`<com.google.android.material.bottomnavigation.BottomNavigationView
+  android:id="@+id/bottomNav"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:layout_gravity="bottom"
+  app:menu="@menu/bottom_nav_menu"
+  app:selectedItemColor="@color/primary"
+  app:unselectedItemColor="@color/gray"/>
+
+<!-- res/menu/bottom_nav_menu.xml -->
+<!--
+<menu>
+  <item android:id="@+id/navHome" android:icon="@drawable/ic_home" android:title="Inicio"/>
+  <item android:id="@+id/navSearch" android:icon="@drawable/ic_search" android:title="Buscar"/>
+  <item android:id="@+id/navProfile" android:icon="@drawable/ic_person" android:title="Perfil"/>
+</menu>
+-->`},
+{name:"TabLayout",tag:"nav",desc:"Pestañas horizontales. Generalmente combinado con ViewPager2.",
+attrs:[
+{k:"app:tabIndicatorColor",v:'"@color/primary"',d:"Color de la línea indicadora"},
+{k:"app:tabSelectedTextColor",v:'"@color/primary"',d:"Color del texto seleccionado"},
+{k:"app:tabMode",v:'"fixed"',d:"fixed = distribuye; scrollable = se puede hacer scroll"},
+{k:"app:tabIconTint",v:'"@color/tab_selector"',d:"Color de íconos de tabs"},
+],
+code:`<com.google.android.material.tabs.TabLayout
+  android:id="@+id/tabLayout"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  app:tabIndicatorColor="@color/primary"
+  app:tabSelectedTextColor="@color/primary"
+  app:tabMode="fixed"/>
+
+<androidx.viewpager2.widget.ViewPager2
+  android:id="@+id/viewPager"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"/>`},
+{name:"DrawerLayout + NavigationView",tag:"nav",desc:"Menú lateral deslizable. El típico 'hamburger menu'.",
+attrs:[
+{k:"android:layout_gravity",v:'"start"',d:"NavigationView: posición del drawer (start=izq)"},
+{k:"app:menu",v:'"@menu/nav_menu"',d:"Ítems del menú lateral"},
+{k:"app:headerLayout",v:'"@layout/nav_header"',d:"Layout del encabezado del drawer"},
+],
+code:`<androidx.drawerlayout.widget.DrawerLayout
+  android:id="@+id/drawerLayout"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <!-- Contenido principal -->
+  <FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"/>
+
+  <!-- Menú lateral -->
+  <com.google.android.material.navigation.NavigationView
+    android:id="@+id/navView"
+    android:layout_width="wrap_content"
+    android:layout_height="match_parent"
+    android:layout_gravity="start"
+    app:menu="@menu/nav_menu"
+    app:headerLayout="@layout/nav_header"/>
+
+</androidx.drawerlayout.widget.DrawerLayout>`},
+]},
+{cat:"Contenedores UI",items:[
+{name:"CardView",tag:"widget",desc:"Tarjeta con sombra y esquinas redondeadas. Para agrupar contenido relacionado.",
+attrs:[
+{k:"app:cardCornerRadius",v:'"12dp"',d:"Radio de las esquinas"},
+{k:"app:cardElevation",v:'"4dp"',d:"Sombra de la tarjeta"},
+{k:"app:cardBackgroundColor",v:'"@color/white"',d:"Color de fondo"},
+{k:"app:strokeWidth",v:'"1dp"',d:"Borde alrededor de la tarjeta"},
+{k:"app:strokeColor",v:'"@color/border"',d:"Color del borde"},
+{k:"android:layout_margin",v:'"8dp"',d:"Espacio exterior"},
+],
+code:`<androidx.cardview.widget.CardView
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:layout_margin="12dp"
+  app:cardCornerRadius="12dp"
+  app:cardElevation="4dp"
+  app:cardBackgroundColor="@color/white">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="Título de la tarjeta"
+      android:textStyle="bold"/>
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="Descripción del contenido"/>
+
+  </LinearLayout>
+</androidx.cardview.widget.CardView>`},
+{name:"MaterialCardView",tag:"widget",desc:"CardView de Material Design. Agrega ripple effect y soporte para estados.",
+attrs:[
+{k:"app:cardCornerRadius",v:'"12dp"',d:"Radio de esquinas"},
+{k:"app:strokeWidth",v:'"1dp"',d:"Borde"},
+{k:"app:strokeColor",v:'"@color/border"',d:"Color del borde"},
+{k:"android:checkable",v:'"true"',d:"Permite estado seleccionado"},
+],
+code:`<com.google.android.material.card.MaterialCardView
+  android:id="@+id/cardOpcion"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:layout_margin="8dp"
+  android:clickable="true"
+  android:focusable="true"
+  app:cardCornerRadius="12dp"
+  app:cardElevation="2dp"
+  app:strokeWidth="1dp"
+  app:strokeColor="@color/gray_light">
+  <!-- contenido -->
+</com.google.android.material.card.MaterialCardView>`},
+{name:"ProgressBar",tag:"widget",desc:"Indicador de carga. Circular (indeterminado) o lineal (determinado).",
+attrs:[
+{k:"android:indeterminate",v:'"true"',d:"Animación continua (no sabe cuánto falta)"},
+{k:"style",v:'"?android:attr/progressBarStyleHorizontal"',d:"Barra horizontal de progreso"},
+{k:"android:progress",v:'"60"',d:"Progreso actual (0-100)"},
+{k:"android:max",v:'"100"',d:"Valor máximo"},
+{k:"android:progressTint",v:'"@color/primary"',d:"Color de la barra"},
+],
+code:`<!-- Spinner circular (loading) -->
+<ProgressBar
+  android:id="@+id/progressBar"
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
+  android:layout_gravity="center"
+  android:indeterminate="true"
+  android:indeterminateTint="@color/primary"/>
+
+<!-- Barra lineal de progreso -->
+<ProgressBar
+  android:id="@+id/progressLineal"
+  style="?android:attr/progressBarStyleHorizontal"
+  android:layout_width="match_parent"
+  android:layout_height="8dp"
+  android:progress="60"
+  android:max="100"
+  android:progressTint="@color/primary"/>`},
+{name:"SeekBar",tag:"widget",desc:"Slider deslizable para elegir un valor numérico dentro de un rango.",
+attrs:[
+{k:"android:max",v:'"100"',d:"Valor máximo"},
+{k:"android:min",v:'"0"',d:"Valor mínimo"},
+{k:"android:progress",v:'"50"',d:"Valor inicial"},
+{k:"android:progressTint",v:'"@color/primary"',d:"Color de la barra completada"},
+{k:"android:thumbTint",v:'"@color/primary"',d:"Color del círculo deslizante"},
+],
+code:`<SeekBar
+  android:id="@+id/seekBar"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:max="100"
+  android:min="0"
+  android:progress="50"
+  android:progressTint="@color/primary"
+  android:thumbTint="@color/primary"/>`},
+{name:"RatingBar",tag:"widget",desc:"Barra de estrellas para calificaciones.",
+attrs:[
+{k:"android:numStars",v:'"5"',d:"Cantidad de estrellas"},
+{k:"android:rating",v:'"3.5"',d:"Calificación inicial"},
+{k:"android:stepSize",v:'"0.5"',d:"Incremento mínimo (0.5 = medias estrellas)"},
+{k:"android:isIndicator",v:'"true"',d:"Solo lectura (no editable)"},
+{k:"android:progressTint",v:'"@color/yellow"',d:"Color de las estrellas"},
+],
+code:`<RatingBar
+  android:id="@+id/ratingBar"
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
+  android:numStars="5"
+  android:rating="3.5"
+  android:stepSize="0.5"
+  android:progressTint="@color/yellow"/>`},
+{name:"Divider (View como separador)",tag:"widget",desc:"Línea separadora horizontal o vertical entre elementos.",
+attrs:[
+{k:"android:background",v:'"@color/border"',d:"Color de la línea"},
+{k:"android:layout_height",v:'"1dp"',d:"Grosor de la línea horizontal"},
+],
+code:`<!-- Separador horizontal -->
+<View
+  android:layout_width="match_parent"
+  android:layout_height="1dp"
+  android:background="@color/gray_light"
+  android:layout_marginTop="8dp"
+  android:layout_marginBottom="8dp"/>
+
+<!-- Separador vertical -->
+<View
+  android:layout_width="1dp"
+  android:layout_height="match_parent"
+  android:background="@color/gray_light"
+  android:layout_marginStart="8dp"
+  android:layout_marginEnd="8dp"/>`},
+{name:"Space",tag:"widget",desc:"Espacio invisible para separar elementos sin usar margin. Más semántico.",
+attrs:[
+{k:"android:layout_width",v:'"16dp"',d:"Ancho del espacio"},
+{k:"android:layout_height",v:'"16dp"',d:"Alto del espacio"},
+],
+code:`<LinearLayout android:orientation="vertical" ...>
+
+  <TextView android:text="Arriba"/>
+
+  <Space
+    android:layout_width="match_parent"
+    android:layout_height="24dp"/>
+
+  <TextView android:text="Abajo con espacio extra"/>
+
+</LinearLayout>`},
+]},
+{cat:"Feedback / Dialogs",items:[
+{name:"Snackbar (desde Kotlin)",tag:"widget",desc:"Mensaje flotante en la parte inferior. No se define en XML, se llama desde código.",
+attrs:[
+{k:"Snackbar.make(view, texto, duración)",v:"",d:"Crea el snackbar"},
+{k:".setAction(\"Deshacer\") { }",v:"",d:"Agrega acción clickeable"},
+{k:"LENGTH_SHORT / LONG / INDEFINITE",v:"",d:"Duración del mensaje"},
+],
+code:`// Desde Kotlin:
+Snackbar.make(binding.root, "Guardado correctamente", Snackbar.LENGTH_SHORT)
+  .setAction("Deshacer") {
+    // acción
+  }
+  .show()`},
+{name:"MaterialAlertDialog (desde Kotlin)",tag:"widget",desc:"Diálogo de confirmación. Se construye desde código, no desde XML.",
+attrs:[],
+code:`// Desde Kotlin:
+MaterialAlertDialogBuilder(this)
+  .setTitle("Confirmar")
+  .setMessage("¿Querés eliminar este elemento?")
+  .setPositiveButton("Eliminar") { _, _ ->
+    // acción confirmar
+  }
+  .setNegativeButton("Cancelar", null)
+  .show()`},
+{name:"BottomSheetDialog",tag:"widget",desc:"Panel que sube desde abajo. Para opciones adicionales o formularios secundarios.",
+attrs:[
+{k:"app:behavior_peekHeight",v:'"200dp"',d:"Alto visible antes de expandir"},
+{k:"app:behavior_hideable",v:'"true"',d:"Se puede cerrar deslizando hacia abajo"},
+],
+code:`<!-- layout/bottom_sheet_opciones.xml -->
+<LinearLayout
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="vertical"
+  android:padding="16dp">
+
+  <TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Opciones"
+    android:textStyle="bold"
+    android:textSize="18sp"/>
+
+  <Button android:text="Compartir".../>
+  <Button android:text="Eliminar".../>
+
+</LinearLayout>
+
+<!-- Desde Kotlin: -->
+<!--
+val bottomSheet = BottomSheetDialog(this)
+val view = layoutInflater.inflate(R.layout.bottom_sheet_opciones, null)
+bottomSheet.setContentView(view)
+bottomSheet.show()
+-->`},
+{name:"Toast (desde Kotlin)",tag:"widget",desc:"Mensaje emergente breve. El más básico, no es Material Design.",
+attrs:[],
+code:`// Desde Kotlin:
+Toast.makeText(this, "Operación exitosa", Toast.LENGTH_SHORT).show()`},
+]},
+{cat:"Media",items:[
+{name:"VideoView",tag:"media",desc:"Reproduce videos locales o de red.",
+attrs:[
+{k:"android:src",v:'"@raw/video"',d:"Video desde recursos (estático)"},
+],
+code:`<VideoView
+  android:id="@+id/videoView"
+  android:layout_width="match_parent"
+  android:layout_height="200dp"/>
+
+<!-- Desde Kotlin: -->
+<!--
+videoView.setVideoURI(Uri.parse("https://..."))
+videoView.setMediaController(MediaController(this))
+videoView.start()
+-->`},
+{name:"WebView",tag:"media",desc:"Renderiza contenido HTML o una URL dentro de la app.",
+attrs:[
+{k:"android:layout_width",v:'"match_parent"',d:"Siempre match_parent"},
+],
+code:`<WebView
+  android:id="@+id/webView"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"/>
+
+<!-- Desde Kotlin: -->
+<!--
+webView.settings.javaScriptEnabled = true
+webView.loadUrl("https://midominio.com")
+-->`},
+]},
+];
+
+/* ─── State ─────────────────────────────────────────── */
+const CATS = ["Todos", ...DATA.map(d => d.cat)];
+let activeCat = "Todos";
+let query = "";
+
+/* ─── Nav ───────────────────────────────────────────── */
+function buildNav() {
+  const el = document.getElementById("navCats");
+  el.innerHTML = CATS.map(c =>
+    `<div class="ncat${c===activeCat?' on':''}" onclick="setCat('${c.replace(/'/g,"\'")}')">
+      ${c === "Todos" ? "Todos" : c}
+    </div>`
+  ).join("");
+}
+
+function setCat(c) { activeCat = c; buildNav(); render(); }
+
+/* ─── Filter ────────────────────────────────────────── */
+function filterAll() {
+  query = document.getElementById("searchBox").value.toLowerCase();
+  render();
+}
+
+/* ─── Render ────────────────────────────────────────── */
+function render() {
+  const ct = document.getElementById("content");
+  let html = "", total = 0;
+
+  DATA.forEach(section => {
+    if (activeCat !== "Todos" && section.cat !== activeCat) return;
+    const items = section.items.filter(item => {
+      if (!query) return true;
+      return item.name.toLowerCase().includes(query)
+        || item.desc.toLowerCase().includes(query)
+        || (item.attrs||[]).some(a => a.k.toLowerCase().includes(query) || a.d.toLowerCase().includes(query))
+        || (item.code||"").toLowerCase().includes(query);
+    });
+    if (!items.length) return;
+    total += items.length;
+
+    const icon = ICONS[section.cat] || ICONS["Texto"];
+    html += `<div class="section">
+      <div class="sec-hd">
+        <div class="sec-icon">${icon}</div>
+        <span class="sec-title">${section.cat}</span>
+        <span class="sec-pill">${items.length} widget${items.length!==1?'s':''}</span>
+      </div>
+      <div class="grid">`;
+
+    items.forEach((item, i) => {
+      const id = (section.cat + i).replace(/[\s]+/g,'_').replace(/[\/]/g,'_');
+
+      let attrsHtml = "";
+      if (item.attrs && item.attrs.length) {
+        attrsHtml = `<div class="attr-list">`;
+        item.attrs.forEach(a => {
+          attrsHtml += `
+            <div class="attr-row">
+              <span class="attr-k">${a.k}</span>
+              <span class="attr-v">${a.v}</span>
+            </div>
+            <div class="attr-d">${a.d}</div>`;
+        });
+        attrsHtml += `</div>`;
+      }
+
+      const codeHtml = item.code
+        ? `<div class="code-block">${item.code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
+        : "";
+
+      html += `<div class="card" id="c_${id}">
+        <div class="card-head" onclick="toggle('c_${id}')">
+          <div class="card-hl">
+            <span class="card-name">${item.name}</span>
+            <span class="card-tag tag-${item.tag}">${item.tag}</span>
+          </div>
+          <svg class="card-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </div>
+        <div class="card-desc">${item.desc}</div>
+        <div class="card-body">${attrsHtml}${codeHtml}</div>
+      </div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  if (!total) {
+    html = `<div class="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      Sin resultados para <strong>"${query}"</strong>
+    </div>`;
+  }
+
+  ct.innerHTML = html;
+}
+
+/* ─── Toggle ────────────────────────────────────────── */
+function toggle(id) {
+  document.getElementById(id)?.classList.toggle("open");
+}
+
+/* ─── Boot ──────────────────────────────────────────── */
+buildNav();
+render();
+</script>
+</body>
+</html>
